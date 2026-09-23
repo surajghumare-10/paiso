@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PAISO - Expense Splitting App
 
-## Getting Started
+Split expenses easily with friends and groups. Built with Next.js (App Router) and Supabase.
 
-First, run the development server:
+## Features
+
+- Email/password authentication
+- Create groups and invite members by email
+- Add expenses with equal or exact-amount splits
+- Automatic balance calculation with simplified debt resolution
+- Mark debts as settled with full settlement history
+- Responsive, mobile-friendly UI
+
+## Setup
+
+### 1. Create a Supabase project
+
+1. Go to [supabase.com](https://supabase.com) and create a new project
+2. Note your **Project URL** and **Anon Key** from Settings > API
+
+### 2. Run the database migration
+
+1. In the Supabase dashboard, go to **SQL Editor**
+2. Open the file `supabase/migrations/001_init.sql` from this repo
+3. Copy and paste the entire SQL into the editor and click **Run**
+4. This creates all tables, RLS policies, triggers, and helper functions
+
+### 3. Configure environment variables
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.local.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Edit `.env.local` with your Supabase credentials:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Run locally
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 5. Deploy to Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Push to GitHub
+2. Import the repo on [vercel.com](https://vercel.com)
+3. Add the same environment variables in Vercel project settings
+4. Deploy
 
-## Deploy on Vercel
+## Tech Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Frontend:** Next.js 14+, React, TypeScript, Tailwind CSS
+- **Backend:** Supabase (PostgreSQL, Auth, Row Level Security)
+- **Auth:** Email/password with Supabase Auth
+- **Database:** PostgreSQL with RLS policies on every table
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── auth/callback/     # OAuth callback handler
+│   ├── login/             # Login page
+│   ├── signup/            # Signup page
+│   ├── (protected)/       # Auth-required pages
+│   │   ├── dashboard/     # Personal dashboard
+│   │   ├── groups/        # Group list
+│   │   ├── groups/[id]/   # Group detail, expenses, balances
+│   │   └── profile/       # Edit profile
+│   ├── layout.tsx         # Root layout
+│   └── page.tsx           # Landing page
+├── components/
+│   └── Navbar.tsx         # Navigation bar
+├── lib/
+│   └── supabase/
+│       ├── client.ts      # Browser client
+│       ├── server.ts      # Server client (cookies)
+│       └── middleware.ts  # Session refresh middleware
+└── middleware.ts           # Next.js middleware
+
+supabase/
+└── migrations/
+    └── 001_init.sql       # Full database schema + RLS
+```
