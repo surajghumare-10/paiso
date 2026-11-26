@@ -9,6 +9,9 @@ Split expenses easily with friends and groups. Built with Next.js (App Router) a
 - Add expenses with equal or exact-amount splits
 - Automatic balance calculation with simplified debt resolution
 - Mark debts as settled with full settlement history
+- Record store spends with friends and see who paid for whom
+- Share a per-friend summary on WhatsApp (or copy the text)
+- Track credit card bill, SBI, Airtel, Slice savings, and cash left
 - Responsive, mobile-friendly UI
 
 ## Setup
@@ -24,6 +27,10 @@ Split expenses easily with friends and groups. Built with Next.js (App Router) a
 2. Open the file `supabase/migrations/001_init.sql` from this repo
 3. Copy and paste the entire SQL into the editor and click **Run**
 4. This creates all tables, RLS policies, triggers, and helper functions
+
+If you are updating an existing PAISO database with saved data, also run
+`supabase/migrations/006_add_friends_spends_accounts.sql`. It only creates new
+tables, indexes, and policies — it does not modify or delete existing rows.
 
 ### 3. Configure environment variables
 
@@ -73,6 +80,9 @@ src/
 │   │   ├── dashboard/     # Personal dashboard
 │   │   ├── groups/        # Group list
 │   │   ├── groups/[id]/   # Group detail, expenses, balances
+│   │   ├── friends/       # Friends, store spends, WhatsApp sharing
+│   │   ├── spends/        # Store spend history
+│   │   ├── accounts/      # Bills and balances
 │   │   └── profile/       # Edit profile
 │   ├── layout.tsx         # Root layout
 │   └── page.tsx           # Landing page
@@ -87,5 +97,6 @@ src/
 
 supabase/
 └── migrations/
-    └── 001_init.sql       # Full database schema + RLS
+    ├── 001_init.sql       # Full database schema + RLS
+    └── 006_add_friends_spends_accounts.sql  # Additive update for existing data
 ```

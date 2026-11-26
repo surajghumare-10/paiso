@@ -7,7 +7,7 @@ interface CalculatorProps {
   onChange: (value: string) => void;
 }
 
-export default function Calculator({ value, onChange }: CalculatorProps) {
+export default function Calculator({ onChange }: CalculatorProps) {
   const [expression, setExpression] = useState("");
   const [showCalc, setShowCalc] = useState(false);
 

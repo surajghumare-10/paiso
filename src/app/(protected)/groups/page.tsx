@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
 
@@ -22,7 +22,7 @@ export default function GroupsPage() {
   const [error, setError] = useState("");
   const supabase = createClient();
 
-  async function loadGroups() {
+  const loadGroups = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -47,11 +47,13 @@ export default function GroupsPage() {
 
     setGroups(data || []);
     setLoading(false);
-  }
+  }, [supabase]);
 
   useEffect(() => {
-    loadGroups();
-  }, []);
+    queueMicrotask(() => {
+      loadGroups();
+    });
+  }, [loadGroups]);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();

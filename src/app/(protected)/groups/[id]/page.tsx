@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useParams } from "next/navigation";
 import Calculator from "@/components/Calculator";
@@ -96,7 +96,7 @@ export default function GroupDetailPage() {
   const [creatingExpense, setCreatingExpense] = useState(false);
   const [expenseError, setExpenseError] = useState("");
 
-  async function loadData() {
+  const loadData = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -173,11 +173,13 @@ export default function GroupDetailPage() {
     // Initialize selected members
     setSelectedMembers(membersData?.map((m) => m.user_id) || []);
     setLoading(false);
-  }
+  }, [groupId, supabase]);
 
   useEffect(() => {
-    loadData();
-  }, [groupId]);
+    queueMicrotask(() => {
+      loadData();
+    });
+  }, [loadData]);
 
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault();

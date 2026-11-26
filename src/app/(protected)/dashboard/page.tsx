@@ -3,6 +3,14 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
+import {
+  AccountBalances,
+  Friend,
+  StoreSpend,
+  EMPTY_ACCOUNTS,
+  friendNet,
+  money,
+} from "@/lib/ledger";
 
 interface Group {
   id: string;
@@ -49,6 +57,9 @@ export default function DashboardPage() {
   const [groups, setGroups] = useState<Group[]>([]);
   const [balances, setBalances] = useState<Balance[]>([]);
   const [personalExpenses, setPersonalExpenses] = useState<PersonalExpense[]>([]);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [storeSpends, setStoreSpends] = useState<StoreSpend[]>([]);
+  const [accounts, setAccounts] = useState<AccountBalances | null>(null);
   const [userId, setUserId] = useState("");
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
@@ -93,6 +104,35 @@ export default function DashboardPage() {
         .order("date", { ascending: false });
 
       setPersonalExpenses(personalData || []);
+
+      const [friendsResult, spendsResult, accountsResult] = await Promise.all([
+        supabase
+          .from("friends")
+          .select("*")
+          .eq("user_id", user.id)
+          .order("name"),
+        supabase
+          .from("store_spends")
+          .select("*")
+          .eq("user_id", user.id),
+        supabase
+          .from("account_balances")
+          .select("*")
+          .eq("user_id", user.id)
+          .maybeSingle(),
+      ]);
+
+      if (!friendsResult.error) setFriends(friendsResult.data || []);
+      if (!spendsResult.error) setStoreSpends(spendsResult.data || []);
+      if (!accountsResult.error) {
+        setAccounts({
+          ...EMPTY_ACCOUNTS,
+          user_id: user.id,
+          updated_at: new Date().toISOString(),
+          ...(accountsResult.data || {}),
+        });
+      }
+
       setLoading(false);
     }
     load();
@@ -121,6 +161,19 @@ export default function DashboardPage() {
     .filter((e) => e.type === "income")
     .reduce((s, e) => s + Number(e.amount), 0);
 
+  const available = accounts
+    ? Number(accounts.sbi) +
+      Number(accounts.airtel) +
+      Number(accounts.slice_savings) +
+      Number(accounts.cash) -
+      Number(accounts.credit_card_bill)
+    : 0;
+  const friendBalances = friends
+    .map((friend) => ({ ...friend, net: friendNet(storeSpends, friend.id) }))
+    .filter((friend) => Math.abs(friend.net) >= 0.01)
+    .sort((a, b) => Math.abs(b.net) - Math.abs(a.net))
+    .slice(0, 4);
+
   const recentEntries = personalExpenses.slice(0, 5);
 
   if (loading) {
@@ -147,6 +200,12 @@ export default function DashboardPage() {
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             + Group
+          </Link>
+          <Link
+            href="/friends"
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Store spend
           </Link>
         </div>
       </div>
@@ -176,6 +235,68 @@ export default function DashboardPage() {
           <p className="text-xl font-bold text-red-500 mt-1">
             ₹{totalIOwe.toFixed(2)}
           </p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-800 p-5 text-white shadow-sm">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm text-indigo-100">Available after bills</p>
+              <p className="text-2xl font-bold mt-1">{money(available)}</p>
+            </div>
+            <Link
+              href="/accounts"
+              className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium hover:bg-white/25"
+            >
+              Manage →
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1 mt-4 text-xs text-indigo-100">
+            <span>SBI · {money(accounts?.sbi || 0)}</span>
+            <span>Airtel · {money(accounts?.airtel || 0)}</span>
+            <span>Slice · {money(accounts?.slice_savings || 0)}</span>
+            <span>Cash · {money(accounts?.cash || 0)}</span>
+            <span className="col-span-2 text-red-200">
+              Credit card bill · {money(accounts?.credit_card_bill || 0)}
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Friend balances</h2>
+            <Link
+              href="/friends"
+              className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+            >
+              View all →
+            </Link>
+          </div>
+          {friendBalances.length === 0 ? (
+            <p className="text-sm text-gray-400 mt-3">
+              No open balances. Record a store spend to start tracking.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {friendBalances.map((friend) => (
+                <div
+                  key={friend.id}
+                  className="flex items-center justify-between py-1.5"
+                >
+                  <span className="text-sm">{friend.name}</span>
+                  <span
+                    className={`text-sm font-bold ${
+                      friend.net > 0 ? "text-emerald-600" : "text-red-500"
+                    }`}
+                  >
+                    {friend.net > 0 ? "+" : "-"}
+                    {money(Math.abs(friend.net))}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

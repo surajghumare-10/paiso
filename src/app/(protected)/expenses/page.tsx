@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Calculator from "@/components/Calculator";
 
@@ -75,7 +75,7 @@ export default function ExpensesPage() {
   const [filterMonth, setFilterMonth] = useState("");
   const supabase = createClient();
 
-  async function loadExpenses() {
+  const loadExpenses = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -90,11 +90,13 @@ export default function ExpensesPage() {
 
     setExpenses(data || []);
     setLoading(false);
-  }
+  }, [supabase]);
 
   useEffect(() => {
-    loadExpenses();
-  }, []);
+    queueMicrotask(() => {
+      loadExpenses();
+    });
+  }, [loadExpenses]);
 
   function resetForm() {
     setDescription("");

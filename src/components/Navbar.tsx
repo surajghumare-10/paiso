@@ -25,7 +25,10 @@ export default function Navbar({ user, profile }: NavbarProps) {
   const links = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/expenses", label: "Expenses" },
+    { href: "/spends", label: "Store Spends" },
+    { href: "/friends", label: "Friends" },
     { href: "/groups", label: "Groups" },
+    { href: "/accounts", label: "My Money" },
     { href: "/profile", label: "Profile" },
   ];
 
@@ -50,8 +53,8 @@ export default function Navbar({ user, profile }: NavbarProps) {
             <Link
               key={link.href}
               href={link.href}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                pathname === link.href
+              className={`px-2.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+                pathname === link.href || pathname.startsWith(`${link.href}/`)
                   ? "bg-indigo-50 text-indigo-700"
                   : "text-gray-600 hover:bg-gray-100"
               }`}
@@ -86,11 +89,11 @@ export default function Navbar({ user, profile }: NavbarProps) {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMenuOpen(false)}
-                    className={`block px-4 py-2 text-sm ${
-                      pathname === link.href
-                        ? "bg-indigo-50 text-indigo-700"
-                        : "text-gray-700 hover:bg-gray-50"
-                    }`}
+                      className={`block px-4 py-2 text-sm ${
+                        pathname === link.href || pathname.startsWith(`${link.href}/`)
+                          ? "bg-indigo-50 text-indigo-700"
+                          : "text-gray-700 hover:bg-gray-50"
+                      }`}
                   >
                     {link.label}
                   </Link>
